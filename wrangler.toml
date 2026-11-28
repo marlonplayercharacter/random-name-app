@@ -1,0 +1,13 @@
+name = "random-name-draw"
+main = "src/index.js"
+compatibility_date = "2026-11-28"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "random-name-draw-db"
+database_id = "73a67a03-9e1d-45fa-a441-26d6610c03a6"
