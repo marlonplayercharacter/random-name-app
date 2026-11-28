@@ -1,33 +1,20 @@
-# Random Name Draw — free Cloudflare deployment
+# Random Name Draw — Cloudflare deployment
 
-A single-page app with a Cloudflare Worker API and D1 database. Names are claimed once, globally. A browser's local visitor ID makes repeat visits return its same name. The assignment uses one atomic SQLite insert-select statement and a unique constraint, so simultaneous draws cannot claim the same name.
+Single-page app using a Cloudflare Worker and D1. Each browser receives a visitor ID, and each assignment is globally unique. Before drawing, participants select their own name from a dropdown populated from the database. The backend excludes that selected name from the random draw.
 
-## Deploy (no local coding required)
-1. Sign up/log in at https://dash.cloudflare.com/ and open **Workers & Pages**.
-2. Create a D1 database: **Storage & databases → D1 → Create database**. Name it `random-name-draw-db`.
-3. In the database's console, run the contents of `schema.sql`.
-4. Replace `REPLACE_WITH_DATABASE_ID` in `wrangler.toml` with the database ID shown in the D1 page.
-5. Put this project in a GitHub repository (upload the files from this folder). In Cloudflare **Workers & Pages**, choose **Create application → Connect to Git**, select the repository, and deploy. If the dashboard build settings ask: no build command; assets directory is the project root; entrypoint is `src/index.js`.
-6. In Worker **Settings → Variables and Secrets**, add `ADMIN_KEY` as a secret with a long random password. Redeploy if prompted.
-7. Open the deployed URL. Click **Draw my name** to test. In **Admin: add names**, paste names one per line and use the admin secret.
+## Deploy / update
+1. Cloudflare dashboard → Workers & Pages. Connect the project repository or upload/deploy using Wrangler.
+2. Ensure D1 database binding is named `DB` and configured in `wrangler.toml`.
+3. Run `schema.sql` against the D1 database if not already initialized.
+4. Set Worker secret `ADMIN_KEY` for admin name additions.
+5. Deploy/redeploy. For Git-connected deploys, push updated files to your repository and Cloudflare deploys the commit.
 
-If the Git integration's setup UI differs, use the Wrangler CLI route below..
+## Use
+- The app calls `GET /api/names` to populate the self-name dropdown.
+- A draw requires both the visitor ID and the selected `ownName`.
+- The backend validates that `ownName` is in the names table and excludes it from the SQL selection.
+- If a returning visitor's existing assigned name matches their selected own name, the server releases that assignment and draws another eligible name. Otherwise, the existing assignment is returned unchanged.
+- Admin adds names using the protected `/api/admin/add` endpoint.
 
-## Wrangler CLI (alternative)
-Install Node.js, then in this directory:
-```bash
-npm install -g wrangler
-wrangler login
-wrangler d1 create random-name-draw-db
-# Copy the returned database_id into wrangler.toml
-wrangler d1 execute random-name-draw-db --remote --file=schema.sql
-wrangler secret put ADMIN_KEY
-wrangler deploy
-```
-
-## Behavior / limitations
-- First click assigns a random name and permanently reserves it for that browser's local visitor ID.
-- A returning browser (same local storage) sees the same assignment; clearing storage, switching browsers/devices, or incognito creates a new visitor ID. If you need real identity across devices, add login/authentication.
-- Admin name insertion is deduplicated (case-sensitive exact duplicates).
-- Names are never released/recycled by this basic version. Admin secret protects adding names; there is no public listing or admin reset UI.
-- Cloudflare Workers and D1 have free-tier quotas. This is intended for small/medium casual use; check current limits in Cloudflare's dashboard.
+## Important limitation
+This prevents a person from drawing the name they selected as their own. It does not authenticate the person's identity; a participant could choose someone else's name in the dropdown. For identity verification, use a login or another trusted validation method.

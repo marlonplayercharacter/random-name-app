@@ -10,4 +10,4 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "random-name-draw-db"
-database_id = "73a67a03-9e1d-45fa-a441-26d6610c03a6"
+database_id = "ef609109-8c8e-4d20-8a71-f79f144b7889"
