@@ -11,7 +11,7 @@ A single-page app with a Cloudflare Worker API and D1 database. Names are claime
 6. In Worker **Settings → Variables and Secrets**, add `ADMIN_KEY` as a secret with a long random password. Redeploy if prompted.
 7. Open the deployed URL. Click **Draw my name** to test. In **Admin: add names**, paste names one per line and use the admin secret.
 
-If the Git integration's setup UI differs, use the Wrangler CLI route below.
+If the Git integration's setup UI differs, use the Wrangler CLI route below..
 
 ## Wrangler CLI (alternative)
 Install Node.js, then in this directory:
